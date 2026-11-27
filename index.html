@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PartSouq Bulk OEM Auto Parts Price, Stock &amp; Cross-Reference Extractor</title>
+  <meta name="description" content="Extract real-time OEM and aftermarket automotive parts pricing (USD), live warehouse stock quantity, dispatch lead time, country of origin, and compatible cross-references from PartSouq in CSV, Excel, or JSON." />
+  <meta name="keywords" content="PartSouq scraper, OEM auto parts price checker, PartSouq bulk export, auto parts cross reference database, Toyota OEM parts stock API, automotive parts inventory sync" />
+  <link rel="canonical" href="https://parts.faultcodewiki.com/" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "PartSouq OEM Auto Parts Price, Stock & Cross-Reference Scraper",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Cloud / Web API",
+    "offers": {
+      "@type": "Offer",
+      "price": "15.00",
+      "priceCurrency": "USD",
+      "description": "$15.00 per 1,000 extracted part offers ($5 free trial credits included on Apify)"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Industrial Data Labs",
+      "url": "https://faultcodewiki.com"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --slate: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --green: #059669;
+      --green-bg: #ecfdf5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      line-height: 1.6;
+    }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 16px 0;
+      border-bottom: 1px solid #1e293b;
+    }
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em; color: #f8fafc; text-decoration: none; }
+    .brand span { color: #60a5fa; }
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.9rem;
+      margin-left: 20px;
+    }
+    .nav-links a:hover { color: #fff; }
+
+    .hero {
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: 64px 0 72px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      color: #93c5fd;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(1.85rem, 4vw, 2.75rem);
+      line-height: 1.2;
+      font-weight: 800;
+      max-width: 820px;
+      margin: 0 auto 18px;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      font-size: 1.1rem;
+      color: #cbd5e1;
+      max-width: 680px;
+      margin: 0 auto 32px;
+    }
+    .cta-group { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: background 0.15s;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 14px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 1rem;
+      text-decoration: none;
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.15); }
+    .sub-note { margin-top: 14px; font-size: 0.85rem; color: #94a3b8; }
+
+    .brands-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .brands-bar strong { color: var(--slate); }
+
+    section { padding: 56px 0; }
+    h2 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+    .section-desc { color: var(--slate); margin-bottom: 28px; font-size: 1rem; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+    }
+    .card h3 { font-size: 1.1rem; margin-bottom: 8px; color: var(--navy); }
+    .card p { font-size: 0.94rem; color: var(--slate); }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #f1f5f9; font-weight: 700; color: var(--navy); }
+    tr:last-child td { border-bottom: none; }
+    code {
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86rem;
+      color: #0f172a;
+    }
+    .pill {
+      display: inline-block;
+      background: var(--green-bg);
+      color: var(--green);
+      font-weight: 600;
+      font-size: 0.8rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 20px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .bottom-cta {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 40px 24px;
+      text-align: center;
+    }
+    .bottom-cta h2 { margin-bottom: 12px; }
+    .bottom-cta p { color: var(--slate); max-width: 600px; margin: 0 auto 24px; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--slate); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a href="https://parts.faultcodewiki.com" class="brand">Industrial Data Labs <span>/ Auto Parts</span></a>
+      <div class="nav-links">
+        <a href="#fields">Output Schema</a>
+        <a href="#sample">JSON / CSV Sample</a>
+        <a href="https://faultcodewiki.com">FaultCodeWiki</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="container">
+      <div class="badge">OEM &amp; Aftermarket Automotive Data Pipeline</div>
+      <h1>Bulk PartSouq OEM Parts Price, Live Stock &amp; Cross-Reference Extractor</h1>
+      <p>
+        Automate part number lookups across genuine OEM and aftermarket catalogs. Export real-time USD pricing, warehouse inventory counts, dispatch lead times, and country-of-origin data directly to Excel, CSV, JSON, or API.
+      </p>
+      <div class="cta-group">
+        <a href="https://apify.com/faultcodewiki/partsouq-scraper" target="_blank" rel="noopener" class="btn-primary">
+          Launch Bulk Extractor on Apify &rarr;
+        </a>
+        <a href="#sample" class="btn-secondary">View Sample Data</a>
+      </div>
+      <div class="sub-note">Includes $5.00 free monthly platform credit on Apify &bull; No coding or proxies required</div>
+    </div>
+  </div>
+
+  <div class="brands-bar">
+    <div class="container">
+      Supports OEM &amp; Aftermarket Part Numbers:
+      <strong>Toyota &bull; Lexus &bull; Nissan &bull; Honda &bull; Mitsubishi &bull; Subaru &bull; Hyundai &bull; Kia &bull; Genesis &bull; Mercedes-Benz &bull; BMW &bull; VAG &bull; Ford &bull; Denso &bull; Aisin &bull; Bosch</strong>
+    </div>
+  </div>
+
+  <section>
+    <div class="container">
+      <h2>Built for Parts Distributors, Sellers &amp; Procurement Teams</h2>
+      <p class="section-desc">Stop checking hundreds of OEM part numbers manually. Run batch queries in minutes with built-in anti-bot protection.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Exact OEM + Cross-Ref Mapping</h3>
+          <p>Automatically separates genuine OEM exact matches from compatible aftermarket replacements and superseded part numbers in a single run.</p>
+        </div>
+        <div class="card">
+          <h3>Live Stock &amp; Lead Time Sync</h3>
+          <p>Track real-time warehouse availability (<code>in_stock_qty</code>) and dispatch lead times daily to prevent backorders on eBay Motors, Amazon, or Shopify.</p>
+        </div>
+        <div class="card">
+          <h3>Customs &amp; Origin Verification</h3>
+          <p>Extract <code>Made in</code> manufacturing origin fields in bulk for commercial invoices, HTS/HS tariff classification, and landed cost benchmarking.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="fields" style="padding-top: 10px;">
+    <div class="container">
+      <h2>Extracted Data Fields (Excel / CSV / JSON)</h2>
+      <p class="section-desc">Every matched part offer is structured cleanly for immediate spreadsheet analysis or ERP/n8n/Make ingestion.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Field Name</th>
+              <th>Example Value</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>search_query</code></td>
+              <td>90915-YZZD1</td>
+              <td>Original OEM or aftermarket part number submitted</td>
+            </tr>
+            <tr>
+              <td><code>match_type</code></td>
+              <td><span class="pill">Exact Match</span></td>
+              <td>Distinguishes <code>Exact Match</code> vs. <code>Replacement / Cross-Ref</code></td>
+            </tr>
+            <tr>
+              <td><code>part_number</code></td>
+              <td>90915YZZD1</td>
+              <td>Normalized catalog part number</td>
+            </tr>
+            <tr>
+              <td><code>brand</code></td>
+              <td>TOYOTA</td>
+              <td>OEM manufacturer or aftermarket brand name</td>
+            </tr>
+            <tr>
+              <td><code>title</code></td>
+              <td>FILTER SUB-ASSY, OIL</td>
+              <td>Official catalog part description</td>
+            </tr>
+            <tr>
+              <td><code>price_usd</code></td>
+              <td>4.83</td>
+              <td>Unit price in USD</td>
+            </tr>
+            <tr>
+              <td><code>in_stock_qty</code></td>
+              <td>250</td>
+              <td>Available warehouse stock quantity</td>
+            </tr>
+            <tr>
+              <td><code>lead_time</code></td>
+              <td>1 days</td>
+              <td>Estimated warehouse processing and dispatch time</td>
+            </tr>
+            <tr>
+              <td><code>made_in</code></td>
+              <td>Thailand</td>
+              <td>Country of manufacture for customs &amp; tariff compliance</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="sample" style="padding-top: 10px;">
+    <div class="container">
+      <h2>Sample Structured Output (JSON)</h2>
+      <p class="section-desc">Download results directly as <code>.xlsx</code>, <code>.csv</code>, or connect via REST API / MCP for AI procurement agents.</p>
+      <pre>{
+  "search_query": "90915-YZZD1",
+  "match_type": "Exact Match",
+  "part_number": "90915YZZD1",
+  "brand": "TOYOTA",
+  "title": "FILTER SUB-ASSY, OIL",
+  "price_usd": 4.83,
+  "in_stock_qty": 250,
+  "availability_raw": "250",
+  "lead_time": "1 days",
+  "made_in": "Thailand",
+  "product_id": "12849302",
+  "search_url": "https://partsouq.com/en/search/all?q=90915-YZZD1"
+}</pre>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="bottom-cta">
+        <h2>Ready to Automate Your OEM Parts Research?</h2>
+        <p>Paste your list of OEM or aftermarket part numbers and export structured pricing, stock, and cross-reference data in seconds.</p>
+        <a href="https://apify.com/faultcodewiki/partsouq-scraper" target="_blank" rel="noopener" class="btn-primary">
+          Try PartSouq Bulk Extractor Free &rarr;
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      &copy; 2026 Industrial Data Labs &bull; <a href="https://faultcodewiki.com">FaultCodeWiki</a> &bull; <a href="https://awgwirecalc.com">AWG Wire Calculator</a> &bull; <a href="https://thread.faultcodewiki.com">Thread &amp; Helicoil Calculator</a>
+    </div>
+  </footer>
+
+</body>
+</html>
