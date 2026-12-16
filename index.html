@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, follow" />
-  <title>PartSouq OEM Auto Parts List Cleaner & Bulk Pricing Tool | Free Utility</title>
+  <title>PartSouq OEM Auto Parts List Cleaner &amp; Bulk Pricing Tool | Free Utility</title>
   <meta name="description" content="Free utility for auto parts importers, repair shops, and wholesalers. Clean, deduplicate, and format OEM part numbers (Toyota, Honda, Hyundai, Nissan) for live PartSouq USD pricing and stock extraction." />
   <link rel="canonical" href="https://parts.faultcodewiki.com/" />
   <style>
@@ -19,6 +19,33 @@
     .container {
       max-width: 860px;
       margin: 0 auto;
+    }
+    .catalog-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .catalog-tab {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      transition: all 0.15s ease;
+    }
+    .catalog-tab:hover {
+      border-color: #2563eb;
+      color: #2563eb;
+    }
+    .catalog-tab.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
     }
     header {
       text-align: center;
@@ -180,6 +207,40 @@
       white-space: nowrap;
     }
     .cta-btn:hover { background: #15803d; }
+    .cross-compare-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .cross-compare-text {
+      font-size: 14px;
+      color: #92400e;
+      max-width: 560px;
+    }
+    .cross-compare-text strong {
+      display: block;
+      color: #78350f;
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+    .cross-compare-link {
+      background: #d97706;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .cross-compare-link:hover { background: #b45309; }
     .free-sample-banner {
       background: #f0f7ff;
       border: 2px solid #2563eb;
@@ -252,6 +313,11 @@
 </head>
 <body>
   <div class="container">
+    <nav class="catalog-tabs" aria-label="OEM Catalog Switcher">
+      <a class="catalog-tab active" href="https://parts.faultcodewiki.com/">PartSouq OEM Tool</a>
+      <a class="catalog-tab" href="https://parts.faultcodewiki.com/megazip.html">MegaZip Japan/UAE Tool</a>
+    </nav>
+
     <header>
       <div class="badge">Free Automotive OEM Sourcing Utility</div>
       <h1>PartSouq OEM Parts List Cleaner &amp; Formatter</h1>
@@ -311,6 +377,16 @@
       </div>
     </div>
 
+    <div class="cross-compare-box">
+      <div class="cross-compare-text">
+        <strong>Out of Stock on PartSouq? Check MegaZip Japan &amp; UAE Warehouses.</strong>
+        Extract live Japan vs. UAE fulfillment pricing, dispatch windows, and Yamaha/Suzuki motorcycle &amp; marine parts with matching schemas.
+      </div>
+      <a class="cross-compare-link" href="https://parts.faultcodewiki.com/megazip.html">
+        Open MegaZip OEM Tool &rarr;
+      </a>
+    </div>
+
     <div class="free-sample-banner">
       <span class="free-sample-badge">Free B2B Sample Service</span>
       <h3>Don't want to run the API yourself? Let us do it for FREE.</h3>
@@ -325,9 +401,8 @@
     <footer>
       <div style="margin-bottom: 8px;">
         <a href="https://bom.faultcodewiki.com">MISUMI BOM &amp; API</a> &bull;
-        <a href="https://parts.faultcodewiki.com">PartSouq OEM API</a> &bull;
-        <a href="https://apify.com/faultcodewiki/partzilla-scraper" target="_blank" rel="noopener noreferrer">Partzilla Powersports API</a> &bull;
-        <a href="https://marine.faultcodewiki.com">Boats.net Marine API</a> &bull;
+        <a href="https://parts.faultcodewiki.com/">PartSouq OEM API</a> &bull;
+        <a href="https://parts.faultcodewiki.com/megazip.html">MegaZip OEM API</a> &bull;
         <a href="https://faultcodewiki.com">FaultCodeWiki</a> &bull;
         <a href="https://awgwirecalc.com">AWG Wire Calculator</a> &bull;
         <a href="https://thread.faultcodewiki.com">Thread Calculator</a>
