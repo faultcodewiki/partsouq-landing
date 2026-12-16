@@ -1,1 +1,504 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, follow" />
+  <title>MegaZip OEM Auto, Marine &amp; Powersports Parts List Cleaner &amp; Bulk Price Tool</title>
+  <meta name="description" content="Free utility for OEM auto, motorcycle, and marine parts buyers. Clean, deduplicate, and format part numbers (Toyota, Yamaha, Honda, Suzuki, Nissan) for live MegaZip Japan &amp; UAE warehouse USD pricing and lead-time extraction." />
+  <link rel="canonical" href="https://parts.faultcodewiki.com/megazip.html" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f4f6f9;
+      color: #1e293b;
+      line-height: 1.6;
+      padding: 24px 16px;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .catalog-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .catalog-tab {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      transition: all 0.15s ease;
+    }
+    .catalog-tab:hover {
+      border-color: #2563eb;
+      color: #2563eb;
+    }
+    .catalog-tab.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+    header p {
+      color: #475569;
+      font-size: 15px;
+      max-width: 660px;
+      margin: 0 auto;
+    }
+    .top-cta-banner {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .top-cta-text {
+      font-size: 14px;
+      color: #166534;
+    }
+    .top-cta-text strong {
+      color: #14532d;
+      font-size: 15px;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+    textarea {
+      width: 100%;
+      height: 150px;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      resize: vertical;
+      color: #0f172a;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      align-items: center;
+    }
+    button, .cta-btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 11px 18px;
+      transition: background 0.15s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+    .cta-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 20px;
+      margin-top: 18px;
+    }
+    .cta-box h3 {
+      font-size: 17px;
+      color: #1e3a8a;
+      margin-bottom: 6px;
+    }
+    .cta-box p {
+      font-size: 14px;
+      color: #1e40af;
+      margin-bottom: 14px;
+    }
+    .cta-btn {
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 14px;
+      padding: 12px 20px;
+      white-space: nowrap;
+    }
+    .cta-btn:hover { background: #15803d; }
+    .cross-compare-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .cross-compare-text {
+      font-size: 14px;
+      color: #92400e;
+      max-width: 560px;
+    }
+    .cross-compare-text strong {
+      display: block;
+      color: #78350f;
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+    .cross-compare-link {
+      background: #d97706;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .cross-compare-link:hover { background: #b45309; }
+    .free-sample-banner {
+      background: #f0f7ff;
+      border: 2px solid #2563eb;
+      border-radius: 12px;
+      padding: 24px;
+      margin: 24px 0;
+      text-align: center;
+    }
+    .free-sample-badge {
+      display: inline-block;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .free-sample-banner h3 {
+      margin: 12px 0 8px;
+      color: #0f172a;
+      font-size: 19px;
+    }
+    .free-sample-banner p {
+      margin: 0 auto 18px;
+      color: #475569;
+      font-size: 14px;
+      max-width: 580px;
+    }
+    .free-sample-btn {
+      display: inline-block;
+      background: #2563eb;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: background 0.15s ease;
+    }
+    .free-sample-btn:hover {
+      background: #1d4ed8;
+    }
+    .hidden { display: none; }
+    .copy-msg {
+      font-size: 13px;
+      color: #16a34a;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+    }
+    footer a {
+      color: #2563eb;
+      text-decoration: none;
+      margin: 0 6px;
+      font-weight: 600;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="catalog-tabs" aria-label="OEM Catalog Switcher">
+      <a class="catalog-tab" href="https://parts.faultcodewiki.com/">PartSouq OEM Tool</a>
+      <a class="catalog-tab active" href="https://parts.faultcodewiki.com/megazip.html">MegaZip Japan/UAE Tool</a>
+      <a class="catalog-tab" href="https://marine.faultcodewiki.com">Boats.net Marine Tool</a>
+    </nav>
+
+    <header>
+      <div class="badge">Auto &bull; Motorcycle &bull; Marine OEM Sourcing</div>
+      <h1>MegaZip OEM Parts List Cleaner &amp; Price Formatter</h1>
+      <p>Clean messy spreadsheet part numbers across 13 OEM catalogs (Toyota, Lexus, Honda, Nissan, Yamaha, Suzuki, Kawasaki, Subaru, Hyundai, Kia, Tohatsu) for live Japan vs. UAE warehouse USD price &amp; lead-time extraction.</p>
+    </header>
+
+    <div class="top-cta-banner">
+      <div class="top-cta-text">
+        <strong>Ready to compare Japan &amp; UAE OEM warehouse prices?</strong>
+        Batch-extract live MegaZip USD prices, MSRP discounts, supersessions &amp; dispatch windows to Excel/CSV ($5/mo free credits).
+      </div>
+      <a class="cta-btn" href="https://apify.com/faultcodewiki/megazip-scraper" target="_blank" rel="noopener noreferrer">
+        Open Live MegaZip Price Scraper &rarr;
+      </a>
+    </div>
+
+    <div class="card">
+      <label for="rawInput">1. Paste Your OEM Part Numbers or Brand + Part Pairs (one per line, comma, or tab separated)</label>
+      <textarea id="rawInput" placeholder="Example:&#10;04465-33471&#10;15400-PLM-A02, 04465-33471&#10;Yamaha 5GH-13440-71-00&#10;16510-07J00"></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="btnClean">Clean &amp; Format List</button>
+        <button type="button" class="btn-secondary" id="btnSample">Load Sample Parts</button>
+        <button type="button" class="btn-secondary" id="btnClear">Clear</button>
+        <span id="cleanMsg" class="copy-msg"></span>
+      </div>
+    </div>
+
+    <div id="resultSection" class="card hidden">
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">Unique Part Queries</div>
+          <div class="stat-val" id="uniqueCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Duplicates Removed</div>
+          <div class="stat-val" id="dupCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Est. API Lookup Cost</div>
+          <div class="stat-val" id="estCost">$0.00</div>
+        </div>
+      </div>
+
+      <label for="jsonOutput">2. Ready-to-Use JSON Payload (Zero-Proxy High-Speed MegaZip Lookup)</label>
+      <textarea id="jsonOutput" readonly></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn-secondary" id="btnCopy">Copy JSON Input</button>
+        <span id="copyJsonMsg" class="copy-msg"></span>
+      </div>
+
+      <div class="cta-box">
+        <h3>Step 3: Extract Japan &amp; UAE Warehouse Prices, Lead Times &amp; Excel Table</h3>
+        <p>Paste the JSON above into our <strong>MegaZip OEM Auto, Marine &amp; Powersports Parts Price Scraper</strong> on Apify. Missing 404s and sold-out items are skipped free of charge, and new accounts include <strong>$5.00 in free monthly credits</strong>.</p>
+        <a class="cta-btn" href="https://apify.com/faultcodewiki/megazip-scraper" target="_blank" rel="noopener noreferrer">
+          Extract Live MegaZip Prices (Excel / CSV) &rarr;
+        </a>
+      </div>
+    </div>
+
+    <div class="cross-compare-box">
+      <div class="cross-compare-text">
+        <strong>Sourcing Automotive OEM Containers? Cross-Check PartSouq Stock Too.</strong>
+         MegaZip outputs align with PartSouq column schemas so you can compare Dubai vs. Japan wholesale landed costs side by side.
+      </div>
+      <a class="cross-compare-link" href="https://parts.faultcodewiki.com/">
+        Switch to PartSouq OEM Tool &rarr;
+      </a>
+    </div>
+
+    <div class="free-sample-banner">
+      <span class="free-sample-badge">Free B2B Sample Service</span>
+      <h3>Don't want to run the API yourself? Let us do it for FREE.</h3>
+      <p>
+        Email us up to <strong>50 OEM auto, motorcycle, or marine part numbers</strong> (Excel, CSV, or plain text). We will extract live MegaZip Japan &amp; UAE USD prices and dispatch lead times into a clean <strong>Excel file for FREE</strong> within 24 hours.
+      </p>
+      <a class="free-sample-btn" href="mailto:parts@faultcodewiki.com?subject=Free%20MegaZip%20OEM%20Excel%20Conversion%20Request&body=Hi,%0D%0A%0D%0AHere%20is%20my%20MegaZip%20OEM%20part%20list%20(up%20to%2050%20parts):%0D%0A">
+        📩 Send Part List (parts@faultcodewiki.com)
+      </a>
+    </div>
+
+    <footer>
+      <div style="margin-bottom: 8px;">
+        <a href="https://bom.faultcodewiki.com">MISUMI BOM &amp; API</a> &bull;
+        <a href="https://parts.faultcodewiki.com/">PartSouq OEM API</a> &bull;
+        <a href="https://parts.faultcodewiki.com/megazip.html">MegaZip OEM API</a> &bull;
+        <a href="https://marine.faultcodewiki.com">Boats.net Marine API</a> &bull;
+        <a href="https://faultcodewiki.com">FaultCodeWiki</a> &bull;
+        <a href="https://awgwirecalc.com">AWG Wire Calculator</a> &bull;
+        <a href="https://thread.faultcodewiki.com">Thread Calculator</a>
+      </div>
+      <div>Independent OEM Sourcing Utility by Industrial Data Labs &middot; Not affiliated with MegaZip or any vehicle manufacturer.</div>
+    </footer>
+  </div>
+
+  <script>
+    (function() {
+      var rawInput = document.getElementById('rawInput');
+      var resultSection = document.getElementById('resultSection');
+      var uniqueCount = document.getElementById('uniqueCount');
+      var dupCount = document.getElementById('dupCount');
+      var estCost = document.getElementById('estCost');
+      var jsonOutput = document.getElementById('jsonOutput');
+      var copyJsonMsg = document.getElementById('copyJsonMsg');
+      var cleanMsg = document.getElementById('cleanMsg');
+
+      function processList() {
+        var raw = rawInput.value || "";
+        var items = raw.split(/[\r\n,;\t]+/).map(function(s) {
+          return s.trim();
+        }).filter(function(s) {
+          return s.length > 0;
+        });
+
+        if (items.length === 0) {
+          alert("Please paste at least one OEM part number.");
+          return;
+        }
+
+        var seen = {};
+        var unique = [];
+        for (var i = 0; i < items.length; i++) {
+          var key = items[i].toUpperCase();
+          if (!seen[key]) {
+            seen[key] = true;
+            unique.push(items[i]);
+          }
+        }
+
+        var dupes = items.length - unique.length;
+        var cost = (unique.length * 0.015).toFixed(2);
+
+        uniqueCount.textContent = String(unique.length);
+        dupCount.textContent = String(dupes);
+        estCost.textContent = "$" + cost + " (Free w/ $5 credit)";
+
+        var payload = {
+          partNumbers: unique,
+          followSupersessions: true,
+          includeOutOfStock: false,
+          maxItems: unique.length
+        };
+
+        jsonOutput.value = JSON.stringify(payload, null, 2);
+        resultSection.classList.remove('hidden');
+        copyJsonMsg.textContent = "";
+        cleanMsg.textContent = "✓ Cleaned (" + unique.length + " unique)";
+        setTimeout(function() { cleanMsg.textContent = ""; }, 2000);
+        resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      document.getElementById('btnClean').addEventListener('click', processList);
+
+      document.getElementById('btnSample').addEventListener('click', function() {
+        rawInput.value = ["04465-33471", "15400-PLM-A02", "04465-33471", "Yamaha 5GH-13440-71-00"].join("\n");
+        processList();
+      });
+
+      document.getElementById('btnClear').addEventListener('click', function() {
+        rawInput.value = "";
+        resultSection.classList.add('hidden');
+        copyJsonMsg.textContent = "";
+        cleanMsg.textContent = "";
+      });
+
+      document.getElementById('btnCopy').addEventListener('click', function() {
+        jsonOutput.select();
+        jsonOutput.setSelectionRange(0, 99999);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(jsonOutput.value).then(function() {
+            copyJsonMsg.textContent = "Copied!";
+            setTimeout(function() { copyJsonMsg.textContent = ""; }, 2000);
+          });
+        } else {
+          document.execCommand('copy');
+          copyJsonMsg.textContent = "Copied!";
+          setTimeout(function() { copyJsonMsg.textContent = ""; }, 2000);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
