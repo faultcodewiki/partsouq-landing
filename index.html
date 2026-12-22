@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, follow" />
   <title>PartSouq OEM Auto Parts List Cleaner &amp; Bulk Pricing Tool | Free Utility</title>
-  <meta name="description" content="Free utility for auto parts importers, repair shops, and wholesalers. Clean, deduplicate, and format OEM part numbers (Toyota, Honda, Hyundai, Nissan) for live PartSouq USD pricing and stock extraction." />
+  <meta name="description" content="Free utility for auto parts importers, repair shops, and wholesalers. Clean, deduplicate, and format up to 5,000 OEM part numbers (Toyota, Honda, Hyundai, Nissan) for live PartSouq USD pricing and stock extraction." />
   <link rel="canonical" href="https://parts.faultcodewiki.com/" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -72,7 +72,7 @@
     header p {
       color: #475569;
       font-size: 15px;
-      max-width: 640px;
+      max-width: 660px;
       margin: 0 auto;
     }
     .top-cta-banner {
@@ -161,7 +161,7 @@
     .btn-secondary:hover { background: #e2e8f0; }
     .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 12px;
       margin-bottom: 18px;
     }
@@ -181,6 +181,11 @@
       font-weight: 800;
       color: #0f172a;
       margin-top: 2px;
+    }
+    .stat-note {
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 14px;
     }
     .cta-box {
       background: #eff6ff;
@@ -321,13 +326,13 @@
     <header>
       <div class="badge">Free Automotive OEM Sourcing Utility</div>
       <h1>PartSouq OEM Parts List Cleaner &amp; Formatter</h1>
-      <p>Paste messy Toyota, Honda, Hyundai, Kia, or Nissan OEM part numbers from Excel or invoices. Strip duplicates and format your list for live USD pricing &amp; stock extraction.</p>
+      <p>Paste up to <strong>5,000</strong> messy OEM or aftermarket part numbers directly from Excel or ERP exports. Auto-strips headers, inline quantity notes, Unicode dashes, and duplicates for live USD pricing &amp; stock extraction.</p>
     </header>
 
     <div class="top-cta-banner">
       <div class="top-cta-text">
-        <strong>Already have your OEM part numbers ready?</strong>
-        Batch-extract live PartSouq USD prices, warehouse stock &amp; lead times to Excel (.xlsx) or CSV ($5/mo free credits).
+        <strong>Already have your OEM BOM ready? (Up to 5,000 SKUs per run)</strong>
+        Batch-extract live PartSouq USD prices, warehouse stock, origin &amp; cross-references to Excel (.xlsx) or CSV — $0 charge for out-of-stock parts ($5/mo free credits).
       </div>
       <a class="cta-btn" href="https://apify.com/faultcodewiki/partsouq-scraper" target="_blank" rel="noopener noreferrer">
         Open Live PartSouq Price Scraper &rarr;
@@ -335,11 +340,11 @@
     </div>
 
     <div class="card">
-      <label for="rawInput">1. Paste Your OEM Auto Part Numbers (one per line, comma, or tab separated)</label>
-      <textarea id="rawInput" placeholder="Example:&#10;90915-YZZD2&#10;15400-PLM-A02, 90915-YZZD2&#10;26300-35505&#10;15208-65F0E"></textarea>
+      <label for="rawInput">1. Paste Your OEM Auto Part Numbers (up to 5,000 — Excel cells, Brand + SKU, or PartSouq URLs)</label>
+      <textarea id="rawInput" placeholder="Example:&#10;Part Number&#10;04152–YZZD1 (QTY 4)&#10;Toyota 90919-01253 x2&#10;15400-PLM-A02, 04152YZZD1&#10;26300-35505"></textarea>
       <div class="btn-row">
         <button type="button" class="btn-primary" id="btnClean">Clean &amp; Format List</button>
-        <button type="button" class="btn-secondary" id="btnSample">Load Sample Parts</button>
+        <button type="button" class="btn-secondary" id="btnSample">Load Messy Excel Sample</button>
         <button type="button" class="btn-secondary" id="btnClear">Clear</button>
         <span id="cleanMsg" class="copy-msg"></span>
       </div>
@@ -352,16 +357,23 @@
           <div class="stat-val" id="uniqueCount">0</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Duplicates Removed</div>
+          <div class="stat-label">Duplicates Merged</div>
           <div class="stat-val" id="dupCount">0</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Est. API Lookup Cost</div>
+          <div class="stat-label">Headers / Invalid Skipped</div>
+          <div class="stat-val" id="invalidCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Est. Exact-Match Cost</div>
           <div class="stat-val" id="estCost">$0.00</div>
         </div>
       </div>
+      <div id="limitNotice" class="stat-note">
+        Out-of-stock, discontinued, and unmatched part numbers are filtered for <strong>$0.00</strong> by default (<code>includeOutOfStock: false</code>).
+      </div>
 
-      <label for="jsonOutput">2. Ready-to-Use JSON Payload (for Automated Price &amp; Stock Lookup)</label>
+      <label for="jsonOutput">2. Ready-to-Use JSON Payload (Paste into Apify Input &rarr; JSON tab)</label>
       <textarea id="jsonOutput" readonly></textarea>
       <div class="btn-row">
         <button type="button" class="btn-secondary" id="btnCopy">Copy JSON Input</button>
@@ -370,7 +382,7 @@
 
       <div class="cta-box">
         <h3>Step 3: Extract Live USD Prices, Warehouse Stock &amp; Excel Table</h3>
-        <p>Paste your part numbers or the JSON above into our <strong>PartSouq OEM Parts Bulk Price &amp; Stock Scraper</strong> on Apify. Every new account gets <strong>$5.00 in free monthly credits</strong> (no credit card required).</p>
+        <p>Paste your part numbers or the JSON above into our <strong>PartSouq OEM Auto Parts Price, Stock &amp; Cross-Reference Scraper</strong> on Apify. Every account gets <strong>$5.00 in free monthly credits</strong> (300+ in-stock parts/mo free, no credit card required).</p>
         <a class="cta-btn" href="https://apify.com/faultcodewiki/partsouq-scraper" target="_blank" rel="noopener noreferrer">
           Extract Live Prices &amp; Stock (Excel / CSV) &rarr;
         </a>
@@ -394,7 +406,7 @@
         Email us up to <strong>50 OEM auto part numbers</strong> (Excel, CSV, or plain text). We will extract live PartSouq USD prices, warehouse stock, and lead times into a clean <strong>Excel file for FREE</strong> within 24 hours.
       </p>
       <a class="free-sample-btn" href="mailto:parts@faultcodewiki.com?subject=Free%20PartSouq%20OEM%20Excel%20Conversion%20Request&body=Hi,%0D%0A%0D%0AHere%20is%20my%20OEM%20part%20list%20(up%20to%2050%20parts):%0D%0A">
-        📩 Send Part List (parts@faultcodewiki.com)
+        &#128233; Send Part List (parts@faultcodewiki.com)
       </a>
     </div>
 
@@ -413,49 +425,272 @@
 
   <script>
     (function() {
+      var MAX_QUERIES = 5000;
       var rawInput = document.getElementById('rawInput');
       var resultSection = document.getElementById('resultSection');
       var uniqueCount = document.getElementById('uniqueCount');
       var dupCount = document.getElementById('dupCount');
+      var invalidCount = document.getElementById('invalidCount');
       var estCost = document.getElementById('estCost');
+      var limitNotice = document.getElementById('limitNotice');
       var jsonOutput = document.getElementById('jsonOutput');
       var copyJsonMsg = document.getElementById('copyJsonMsg');
       var cleanMsg = document.getElementById('cleanMsg');
 
-      function processList() {
-        var raw = rawInput.value || "";
-        var items = raw.split(/[\r\n,;\t]+/).map(function(s) {
-          return s.trim().toUpperCase();
-        }).filter(function(s) {
-          return s.length > 0;
-        });
+      var KNOWN_BRANDS = {
+        "TOYOTA": 1, "LEXUS": 1, "SCION": 1, "DAIHATSU": 1, "HINO": 1,
+        "NISSAN": 1, "INFINITI": 1, "DATSUN": 1, "HONDA": 1, "ACURA": 1,
+        "MITSUBISHI": 1, "FUSO": 1, "MAZDA": 1, "SUBARU": 1, "SUZUKI": 1,
+        "ISUZU": 1, "YAMAHA": 1, "KAWASAKI": 1, "TOHATSU": 1, "HYUNDAI": 1,
+        "KIA": 1, "GENESIS": 1, "SSANGYONG": 1, "KG": 1, "MERCEDES": 1,
+        "MERCEDESBENZ": 1, "BENZ": 1, "BMW": 1, "MINI": 1, "ROLLSROYCE": 1,
+        "VW": 1, "VOLKSWAGEN": 1, "AUDI": 1, "VAG": 1, "PORSCHE": 1,
+        "SKODA": 1, "SEAT": 1, "BENTLEY": 1, "VOLVO": 1, "SAAB": 1,
+        "LANDROVER": 1, "ROVER": 1, "JAGUAR": 1, "PEUGEOT": 1, "CITROEN": 1,
+        "RENAULT": 1, "FIAT": 1, "ALFAROMEO": 1, "FERRARI": 1, "MASERATI": 1,
+        "IVECO": 1, "FORD": 1, "LINCOLN": 1, "MOTORCRAFT": 1, "GM": 1,
+        "CHEVROLET": 1, "CADILLAC": 1, "GMC": 1, "BUICK": 1, "OPEL": 1,
+        "ACDELCO": 1, "MOPAR": 1, "CHRYSLER": 1, "JEEP": 1, "DODGE": 1,
+        "RAM": 1, "TESLA": 1, "CHERY": 1, "GEELY": 1, "BYD": 1, "HAVAL": 1,
+        "GREATWALL": 1, "DENSO": 1, "AISIN": 1, "NGK": 1, "BOSCH": 1,
+        "FEBEST": 1, "KYB": 1, "MANN": 1, "MANNFILTER": 1, "MAHLE": 1,
+        "GATES": 1, "BREMBO": 1, "TRW": 1, "VALEO": 1, "SACHS": 1,
+        "LEMFORDER": 1, "BILSTEIN": 1, "CONTI": 1, "CONTINENTAL": 1,
+        "DAYCO": 1, "NTN": 1, "NSK": 1, "KOYO": 1, "SKF": 1, "GMB": 1,
+        "CTR": 1, "MOBIS": 1, "MANDO": 1, "SANGSIN": 1, "HELLA": 1,
+        "DELPHI": 1, "FEBI": 1, "MEYLE": 1, "SWAG": 1, "CORTECO": 1,
+        "ELRING": 1, "VICTORREINZ": 1, "AJUSA": 1, "MITSUBOSHI": 1,
+        "BANDO": 1, "EXEDY": 1, "LUK": 1, "OSRAM": 1, "PHILIPS": 1,
+        "KOITO": 1, "STANLEY": 1, "HITACHI": 1, "TOKICO": 1, "MONROE": 1,
+        "NISSENS": 1, "BEHR": 1, "PIERBURG": 1, "INA": 1, "FAG": 1
+      };
 
-        if (items.length === 0) {
-          alert("Please paste at least one OEM part number.");
-          return;
+      var MULTI_WORD_BRANDS = [
+        "MERCEDES-BENZ", "MERCEDES BENZ", "LAND ROVER", "LAND-ROVER",
+        "ALFA ROMEO", "ALFA-ROMEO", "ROLLS ROYCE", "ROLLS-ROYCE",
+        "GREAT WALL", "GREAT-WALL", "VICTOR REINZ", "VICTOR-REINZ",
+        "MANN FILTER", "MANN-FILTER", "AC DELCO"
+      ];
+
+      function normalizeKey(str) {
+        return (str || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      }
+
+      function isBrandOnly(token) {
+        var cleaned = token.replace(/^["'`]+|["'`]+$/g, "").replace(/\s+/g, " ").trim().toUpperCase();
+        if (!cleaned) return false;
+        for (var i = 0; i < MULTI_WORD_BRANDS.length; i++) {
+          if (cleaned === MULTI_WORD_BRANDS[i]) return true;
         }
+        var norm = normalizeKey(cleaned);
+        return Boolean(norm && KNOWN_BRANDS[norm]);
+      }
 
-        var seen = {};
-        var unique = [];
-        for (var i = 0; i < items.length; i++) {
-          if (!seen[items[i]]) {
-            seen[items[i]] = true;
-            unique.push(items[i]);
+      function extractFromUrl(rawUrl) {
+        try {
+          var u = new URL(rawUrl.trim());
+          if (u.hostname.toLowerCase().indexOf("partsouq.com") === -1) return null;
+          var keys = ["q", "query", "part", "partNumber", "number"];
+          for (var i = 0; i < keys.length; i++) {
+            var v = u.searchParams.get(keys[i]);
+            if (v && v.trim()) return v.trim();
+          }
+          var segs = u.pathname.split("/").filter(Boolean);
+          for (var j = segs.length - 1; j >= 0; j--) {
+            var seg = decodeURIComponent(segs[j]).trim();
+            var low = seg.toLowerCase();
+            if (low === "en" || low === "search" || low === "all" || low === "catalog" || low === "genuine" || low === "parts") continue;
+            var n = normalizeKey(seg);
+            if (/\d/.test(seg) && n.length >= 3 && n.length <= 28) return seg;
+          }
+        } catch (e) {
+          return null;
+        }
+        return null;
+      }
+
+      function stripTrailingNotesAndQty(str) {
+        var working = str.trim();
+        for (var i = 0; i < 3; i++) {
+          var next = working.replace(/\s*[\(\[][^\)\]]*[\)\]]\s*$/, "").trim();
+          next = next.replace(/\s+(?:(?:qty|q'ty|pcs|ea|units?)\s*[:=#x×*]?\s*\d+|\d+\s*(?:pcs|ea|units?)|[x×*]\s*\d+)\s*$/i, "").trim();
+          if (next === working) break;
+          working = next;
+        }
+        return working;
+      }
+
+      function stripBrandAndLabel(str) {
+        var working = str.replace(/^["'`]+|["'`]+$/g, "").replace(/\s+/g, " ").trim();
+        if (!working) return "";
+        working = working.replace(/^(?:(?:OEM|OE|GENUINE|PART\s*(?:NUMBER|NO\.?|#)|P\s*\/\s*N|PN|SKU|REF\.?|CAT\.?)\s*[:#\-]?\s*)+/i, "").trim();
+        var upper = working.toUpperCase();
+
+        for (var i = 0; i < MULTI_WORD_BRANDS.length; i++) {
+          var mb = MULTI_WORD_BRANDS[i];
+          if (upper.indexOf(mb) === 0 && working.length > mb.length) {
+            var rem = working.slice(mb.length).replace(/^[\s:|\-\/\t]+/, "");
+            if (rem && /\d/.test(rem)) {
+              working = rem.replace(/^(?:(?:OEM|OE|GENUINE|PART\s*(?:NUMBER|NO\.?|#)|P\s*\/\s*N|PN|SKU|REF\.?|CAT\.?)\s*[:#\-]?\s*)+/i, "").trim();
+              break;
+            }
           }
         }
 
-        var dupes = items.length - unique.length;
+        var splitMatch = working.match(/^([^\s:|]+)[\s:|]+(.+)$/);
+        if (splitMatch) {
+          var head = splitMatch[1];
+          var tail = splitMatch[2].trim();
+          var headNorm = normalizeKey(head);
+          if (tail && /\d/.test(tail) && (KNOWN_BRANDS[headNorm] || (/^[A-Za-z]+$/.test(head) && head.length >= 3))) {
+            working = tail.replace(/^(?:(?:OEM|OE|GENUINE|PART\s*(?:NUMBER|NO\.?|#)|P\s*\/\s*N|PN|SKU|REF\.?|CAT\.?)\s*[:#\-]?\s*)+/i, "").trim();
+          }
+        }
+
+        if (working.indexOf("-") !== -1 && working.indexOf(" ") === -1) {
+          var dashIdx = working.indexOf("-");
+          var sHead = working.slice(0, dashIdx);
+          var sTail = working.slice(dashIdx + 1);
+          if (/^[A-Za-z]+$/.test(sHead) && sHead.length >= 3 && KNOWN_BRANDS[normalizeKey(sHead)] && /\d/.test(sTail) && normalizeKey(sTail).length >= 4) {
+            working = sTail.trim();
+          }
+        }
+
+        return working.replace(/^[\s,;:|]+|[\s,;:|]+$/g, "");
+      }
+
+      function splitLinePreservingBrandPairs(line) {
+        var stripped = line.trim().replace(/^["'`]+|["'`]+$/g, "").trim();
+        if (!stripped) return [];
+        if (/^https?:\/\//i.test(stripped)) return [stripped];
+
+        var rawTokens = stripped.split(/[,;，；\t]+/).map(function(t) {
+          return t.trim().replace(/^["'`]+|["'`]+$/g, "").trim();
+        }).filter(Boolean);
+
+        if (rawTokens.length <= 1) return rawTokens;
+
+        var merged = [];
+        var idx = 0;
+        while (idx < rawTokens.length) {
+          var curr = rawTokens[idx];
+          if (
+            idx + 1 < rawTokens.length &&
+            !/^https?:\/\//i.test(curr) &&
+            !/^https?:\/\//i.test(rawTokens[idx + 1]) &&
+            isBrandOnly(curr) &&
+            /\d/.test(rawTokens[idx + 1])
+          ) {
+            merged.push(curr + " " + rawTokens[idx + 1]);
+            idx += 2;
+            continue;
+          }
+          merged.push(curr);
+          idx += 1;
+        }
+        return merged;
+      }
+
+      function processList() {
+        var raw = (rawInput.value || "").replace(/[\ufeff\u200b\u200c\u200d\u2060]/g, "");
+        var lines = raw.split(/[\r\n]+/);
+
+        var candidates = [];
+        var invalidSkipped = 0;
+
+        for (var i = 0; i < lines.length; i++) {
+          var tokens = splitLinePreservingBrandPairs(lines[i]);
+          for (var j = 0; j < tokens.length; j++) {
+            var token = tokens[j].replace(/\s+/g, " ").trim();
+            if (!token) continue;
+
+            if (/^https?:\/\//i.test(token)) {
+              var fromUrl = extractFromUrl(token);
+              if (!fromUrl) {
+                invalidSkipped++;
+                continue;
+              }
+              token = fromUrl;
+            }
+
+            if (token.normalize) {
+              token = token.normalize("NFKC");
+            }
+            token = token.replace(/[\u2010\u2011\u2012\u2013\u2014\u2015\u2212\uff0d]/g, "-").replace(/\s+/g, " ").trim();
+
+            if (/^[+-]?\d+(?:\.\d+)?[eE][+-]\d+$/.test(token)) {
+              invalidSkipped++;
+              continue;
+            }
+
+            var cleaned = stripTrailingNotesAndQty(token);
+            cleaned = stripBrandAndLabel(cleaned).toUpperCase();
+            var norm = normalizeKey(cleaned);
+
+            if (
+              !cleaned ||
+              cleaned.length > 50 ||
+              norm.length < 3 ||
+              norm.length > 28 ||
+              !/\d/.test(norm) ||
+              !/^[A-Z0-9][A-Z0-9\-._/\s]{1,48}[A-Z0-9]$/.test(cleaned)
+            ) {
+              invalidSkipped++;
+              continue;
+            }
+
+            candidates.push(cleaned);
+          }
+        }
+
+        if (candidates.length === 0) {
+          alert("Please paste at least one valid OEM/aftermarket part number containing digits (e.g., 04152-YZZD1).");
+          return;
+        }
+
+        var seenNorm = {};
+        var unique = [];
+        var dupes = 0;
+
+        for (var k = 0; k < candidates.length; k++) {
+          var nKey = normalizeKey(candidates[k]);
+          if (seenNorm[nKey]) {
+            dupes++;
+          } else {
+            seenNorm[nKey] = true;
+            unique.push(candidates[k]);
+          }
+        }
+
+        var truncated = 0;
+        if (unique.length > MAX_QUERIES) {
+          truncated = unique.length - MAX_QUERIES;
+          unique = unique.slice(0, MAX_QUERIES);
+        }
+
         var cost = (unique.length * 0.015).toFixed(2);
 
         uniqueCount.textContent = String(unique.length);
         dupCount.textContent = String(dupes);
+        invalidCount.textContent = String(invalidSkipped);
         estCost.textContent = "$" + cost + " (Free w/ $5 credit)";
+
+        if (truncated > 0) {
+          limitNotice.innerHTML = "<strong>Note:</strong> Capped at <strong>5,000</strong> unique part numbers per run (" + truncated + " extra lines trimmed). Out-of-stock &amp; unmatched items remain <strong>$0.00</strong>.";
+        } else {
+          limitNotice.innerHTML = "Out-of-stock, discontinued, and unmatched part numbers are filtered for <strong>$0.00</strong> by default (<code>includeOutOfStock: false</code>).";
+        }
 
         var payload = {
           partNumbers: unique,
-          maxItems: unique.length,
+          includeCrossRef: true,
+          includeOutOfStock: false,
+          maxItems: 0,
           proxyConfiguration: {
-            useApifyProxy: true
+            useApifyProxy: true,
+            apifyProxyGroups: [
+              "RESIDENTIAL"
+            ]
           }
         };
 
@@ -463,14 +698,20 @@
         resultSection.classList.remove('hidden');
         copyJsonMsg.textContent = "";
         cleanMsg.textContent = "✓ Cleaned (" + unique.length + " unique)";
-        setTimeout(function() { cleanMsg.textContent = ""; }, 2000);
+        setTimeout(function() { cleanMsg.textContent = ""; }, 2500);
         resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
 
       document.getElementById('btnClean').addEventListener('click', processList);
 
       document.getElementById('btnSample').addEventListener('click', function() {
-        rawInput.value = ["90915-YZZD2", "15400-PLM-A02", "90915-YZZD2", "26300-35505, 15208-65F0E"].join("\n");
+        rawInput.value = [
+          "Part Number",
+          "04152–YZZD1 (QTY 4)",
+          "Toyota 90919-01253 x2",
+          "OEM: 15400-PLM-A02, 04152YZZD1",
+          "HYUNDAI 26300-35505 * 3"
+        ].join("\n");
         processList();
       });
 
@@ -483,7 +724,7 @@
 
       document.getElementById('btnCopy').addEventListener('click', function() {
         jsonOutput.select();
-        jsonOutput.setSelectionRange(0, 99999);
+        jsonOutput.setSelectionRange(0, 999999);
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(jsonOutput.value).then(function() {
             copyJsonMsg.textContent = "Copied!";
