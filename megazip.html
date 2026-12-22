@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, follow" />
   <title>MegaZip OEM Auto, Marine &amp; Powersports Parts List Cleaner &amp; Bulk Price Tool</title>
-  <meta name="description" content="Free utility for OEM auto, motorcycle, and marine parts buyers. Clean, deduplicate, and format part numbers (Toyota, Yamaha, Honda, Suzuki, Nissan) for live MegaZip Japan &amp; UAE warehouse USD pricing and lead-time extraction." />
+  <meta name="description" content="Free utility for OEM auto, motorcycle, and marine parts buyers. Clean, deduplicate, and format up to 5,000 part numbers (Toyota, Yamaha, Honda, Suzuki, Nissan) for live MegaZip Japan &amp; UAE warehouse USD pricing and lead-time extraction." />
   <link rel="canonical" href="https://parts.faultcodewiki.com/megazip.html" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -321,13 +321,13 @@
     <header>
       <div class="badge">Auto &bull; Motorcycle &bull; Marine OEM Sourcing</div>
       <h1>MegaZip OEM Parts List Cleaner &amp; Price Formatter</h1>
-      <p>Clean messy spreadsheet part numbers across 13 OEM catalogs (Toyota, Lexus, Honda, Nissan, Yamaha, Suzuki, Kawasaki, Subaru, Hyundai, Kia, Tohatsu) for live Japan vs. UAE warehouse USD price &amp; lead-time extraction.</p>
+      <p>Clean messy spreadsheet part numbers (up to 5,000 SKUs per batch) across 13 OEM catalogs (Toyota, Lexus, Honda, Nissan, Yamaha, Suzuki, Kawasaki, Subaru, Hyundai, Kia, Tohatsu) for live Japan vs. UAE warehouse USD price &amp; lead-time extraction.</p>
     </header>
 
     <div class="top-cta-banner">
       <div class="top-cta-text">
         <strong>Ready to compare Japan &amp; UAE OEM warehouse prices?</strong>
-        Batch-extract live MegaZip USD prices, MSRP discounts, supersessions &amp; dispatch windows to Excel/CSV ($5/mo free credits).
+        Batch-extract up to 5,000 live MegaZip USD prices, MSRP discounts, supersessions &amp; dispatch windows to Excel/CSV ($5/mo free credits).
       </div>
       <a class="cta-btn" href="https://apify.com/faultcodewiki/megazip-scraper" target="_blank" rel="noopener noreferrer">
         Open Live MegaZip Price Scraper &rarr;
@@ -335,8 +335,8 @@
     </div>
 
     <div class="card">
-      <label for="rawInput">1. Paste Your OEM Part Numbers or Brand + Part Pairs (one per line, comma, or tab separated)</label>
-      <textarea id="rawInput" placeholder="Example:&#10;04465-33471&#10;15400-PLM-A02, 04465-33471&#10;Yamaha 5GH-13440-71-00&#10;16510-07J00"></textarea>
+      <label for="rawInput">1. Paste Up to 5,000 OEM Part Numbers, Brand + Part Pairs, or MegaZip URLs (headers &amp; QTY notes auto-cleaned)</label>
+      <textarea id="rawInput" placeholder="Example:&#10;Part Number&#10;04465-33471 (Front, Left) QTY: 2&#10;15400-PLM-A02 x4 pcs, 0446533471&#10;Yamaha 5GH-13440-71-00&#10;16510-07J00"></textarea>
       <div class="btn-row">
         <button type="button" class="btn-primary" id="btnClean">Clean &amp; Format List</button>
         <button type="button" class="btn-secondary" id="btnSample">Load Sample Parts</button>
@@ -352,11 +352,11 @@
           <div class="stat-val" id="uniqueCount">0</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Duplicates Removed</div>
+          <div class="stat-label">Duplicates / Noise Cleaned</div>
           <div class="stat-val" id="dupCount">0</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Est. API Lookup Cost</div>
+          <div class="stat-label">Est. Max In-Stock Cost</div>
           <div class="stat-val" id="estCost">$0.00</div>
         </div>
       </div>
@@ -394,7 +394,7 @@
         Email us up to <strong>50 OEM auto, motorcycle, or marine part numbers</strong> (Excel, CSV, or plain text). We will extract live MegaZip Japan &amp; UAE USD prices and dispatch lead times into a clean <strong>Excel file for FREE</strong> within 24 hours.
       </p>
       <a class="free-sample-btn" href="mailto:parts@faultcodewiki.com?subject=Free%20MegaZip%20OEM%20Excel%20Conversion%20Request&body=Hi,%0D%0A%0D%0AHere%20is%20my%20MegaZip%20OEM%20part%20list%20(up%20to%2050%20parts):%0D%0A">
-        📩 Send Part List (parts@faultcodewiki.com)
+        &#128233; Send Part List (parts@faultcodewiki.com)
       </a>
     </div>
 
@@ -413,6 +413,7 @@
 
   <script>
     (function() {
+      var MAX_QUERIES = 5000;
       var rawInput = document.getElementById('rawInput');
       var resultSection = document.getElementById('resultSection');
       var uniqueCount = document.getElementById('uniqueCount');
@@ -422,55 +423,274 @@
       var copyJsonMsg = document.getElementById('copyJsonMsg');
       var cleanMsg = document.getElementById('cleanMsg');
 
+      var BRAND_MAP = {
+        toyota: "Toyota", scion: "Toyota", daihatsu: "Toyota",
+        lexus: "Lexus",
+        honda: "Honda", acura: "Honda",
+        nissan: "Nissan", infiniti: "Nissan", datsun: "Nissan",
+        mitsubishi: "Mitsubishi",
+        mazda: "Mazda",
+        subaru: "Subaru",
+        suzuki: "Suzuki",
+        yamaha: "Yamaha",
+        kawasaki: "Kawasaki",
+        hyundai: "Hyundai", genesis: "Hyundai", mobis: "Hyundai",
+        kia: "Kia",
+        tohatsu: "Tohatsu"
+      };
+
+      var HEADER_WORDS = {
+        part: 1, parts: 1, partnumber: 1, partnumbers: 1, partno: 1, partnum: 1,
+        partid: 1, partcode: 1, oem: 1, oempart: 1, oempartnumber: 1, oempartno: 1,
+        oemnumber: 1, oemsku: 1, oemskuqty: 1, oempn: 1, pn: 1, sku: 1, skus: 1,
+        mpn: 1, item: 1, itemno: 1, itemnumber: 1, itemcode: 1, catalognumber: 1,
+        catalogno: 1, reference: 1, ref: 1, refno: 1, brand: 1, manufacturer: 1,
+        make: 1, qty: 1, quantity: 1, price: 1, description: 1, status: 1,
+        url: 1, parturl: 1, megazipurl: 1, na: 1, none: 1, "null": 1, tbd: 1
+      };
+
+      function normalizeText(str) {
+        if (!str) return "";
+        var s = str.normalize ? str.normalize("NFKC") : str;
+        s = s.replace(/[\u200B-\u200D\uFEFF]/g, "")
+             .replace(/[\u00A0\u2009\u3000]/g, " ")
+             .replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, "-");
+        return s.replace(/\s+/g, " ").trim();
+      }
+
+      function splitOutsideBrackets(line) {
+        var out = [];
+        var buf = "";
+        var pDepth = 0;
+        var bDepth = 0;
+        for (var i = 0; i < line.length; i++) {
+          var ch = line.charAt(i);
+          if (ch === "(") { pDepth++; buf += ch; }
+          else if (ch === ")") { pDepth = Math.max(0, pDepth - 1); buf += ch; }
+          else if (ch === "[") { bDepth++; buf += ch; }
+          else if (ch === "]") { bDepth = Math.max(0, bDepth - 1); buf += ch; }
+          else if ((ch === "," || ch === ";" || ch === "\t") && pDepth === 0 && bDepth === 0) {
+            if (buf.trim()) out.push(buf.trim());
+            buf = "";
+          } else {
+            buf += ch;
+          }
+        }
+        if (buf.trim()) out.push(buf.trim());
+        return out;
+      }
+
+      function isHeaderOrNoise(s) {
+        var norm = normalizeText(s).toLowerCase();
+        if (!norm) return true;
+        if (/^[-_./:;,*#?~=\s]+$/.test(norm)) return true;
+        var collapsed = norm.replace(/[^a-z0-9]/g, "");
+        if (HEADER_WORDS[collapsed]) return true;
+        if (!/\d/.test(norm)) {
+          var words = norm.split(/[^a-z]+/).filter(Boolean);
+          if (words.length > 0) {
+            var allHeader = true;
+            for (var i = 0; i < words.length; i++) {
+              if (!HEADER_WORDS[words[i]] && words[i] !== "number" && words[i] !== "no" && words[i] !== "code" && words[i] !== "stock") {
+                allHeader = false;
+                break;
+              }
+            }
+            if (allHeader) return true;
+          }
+        }
+        return false;
+      }
+
+      function stripAnnotations(s) {
+        var w = normalizeText(s).replace(/^["'`]+|["'`]+$/g, "").trim();
+        for (var k = 0; k < 4; k++) {
+          var prev = w;
+          var withoutParens = w.replace(/(?:\s*(?:\([^()]*\)|\[[^\[\]]*\]))+\s*$/, "").trim();
+          if (/\d/.test(withoutParens)) w = withoutParens;
+          w = w.replace(/(?:\s+|\s*[,;|]\s*)(?:(?:qty|quantity|q'ty)\.?\s*[:=]?\s*\d+\s*(?:pcs?|ea|units?|sets?)?|[xX\u00D7*]\s*\d+\s*(?:pcs?|ea|units?|sets?)?|\d+\s*(?:pcs?|ea|units?|sets?))\s*$/i, "").trim();
+          w = w.replace(/[\s,;|]+$/, "");
+          if (w === prev) break;
+        }
+        w = w.replace(/^(?:(?:oem|oe|genuine|p\s*\/?\s*n|part\s*(?:no\.?|number|#)?|item\s*(?:no\.?|#)?|sku|mpn|ref\.?|cat\.?|#)\s*[:#\-]?\s*)+/i, "").trim();
+        return w;
+      }
+
+      function parseEntry(token) {
+        var t = normalizeText(token).replace(/^["'`]+|["'`]+$/g, "").trim();
+        if (!t || isHeaderOrNoise(t)) return null;
+
+        if (/^(?:https?:\/\/|(?:www\.)?megazip\.net\/|\/(?:[a-z]{2}\/)?(?:iparts\/)?(?:parts|search)\b)/i.test(t)) {
+          var fullUrl = /^www\.megazip\.net\//i.test(t) || /^megazip\.net\//i.test(t) ? "https://" + t : t;
+          var qMatch = fullUrl.match(/[?&](?:q|search|query|part_number|sku|pn)=([^&#]+)/i);
+          if (qMatch && qMatch[1]) {
+            var decodedQ = decodeURIComponent(qMatch[1].replace(/\+/g, " "));
+            var sub = parseEntry(decodedQ);
+            if (sub) return { formatted: fullUrl, cleanPart: sub.cleanPart, brandKey: sub.brandKey };
+          }
+          var pMatch = fullUrl.match(/\/parts\/([a-z]+)-([A-Za-z0-9\-_.]+)/i);
+          if (pMatch && BRAND_MAP[pMatch[1].toLowerCase()]) {
+            var bKey = BRAND_MAP[pMatch[1].toLowerCase()].toLowerCase();
+            var cPart = pMatch[2].replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+            if (cPart.length >= 4 && /\d/.test(cPart)) {
+              return { formatted: fullUrl, cleanPart: cPart, brandKey: bKey };
+            }
+          }
+          return { formatted: fullUrl, cleanPart: fullUrl.toUpperCase(), brandKey: "url" };
+        }
+
+        var cleaned = stripAnnotations(t);
+        if (!cleaned || isHeaderOrNoise(cleaned) || !/\d/.test(cleaned)) return null;
+
+        var brandKey = "";
+        var partPortion = cleaned;
+        var mBrand = cleaned.match(/^([A-Za-z]+?)[\s:|,/]+(.+)$/);
+        if (mBrand && BRAND_MAP[mBrand[1].toLowerCase()] && /\d/.test(mBrand[2])) {
+          var canonBrand = BRAND_MAP[mBrand[1].toLowerCase()];
+          brandKey = canonBrand.toLowerCase();
+          partPortion = stripAnnotations(mBrand[2]).toUpperCase();
+          var cAlnum = partPortion.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+          if (cAlnum.length < 5) return null;
+          return { formatted: canonBrand + " " + partPortion, cleanPart: cAlnum, brandKey: brandKey };
+        }
+
+        var cOnly = partPortion.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+        if (cOnly.length < 5) return null;
+        return { formatted: partPortion.toUpperCase(), cleanPart: cOnly, brandKey: "" };
+      }
+
+      function expandRawTokens(raw) {
+        var lines = (raw || "").split(/[\r\n]+/);
+        var tokens = [];
+        for (var i = 0; i < lines.length; i++) {
+          var line = normalizeText(lines[i]);
+          if (!line) continue;
+          if (/^(?:https?:\/\/|(?:www\.)?megazip\.net\/)/i.test(line) && !/[,;\t]/.test(line)) {
+            tokens.push(line);
+            continue;
+          }
+          var segs = splitOutsideBrackets(line);
+          var idx = 0;
+          while (idx < segs.length) {
+            var curr = segs[idx];
+            var currClean = curr.replace(/["'`.:]/g, "").trim().toLowerCase();
+            if (idx + 1 < segs.length && BRAND_MAP[currClean] && /\d/.test(segs[idx + 1])) {
+              tokens.push(curr + " " + segs[idx + 1]);
+              idx += 2;
+            } else {
+              tokens.push(curr);
+              idx++;
+            }
+          }
+        }
+        return tokens;
+      }
+
       function processList() {
         var raw = rawInput.value || "";
-        var items = raw.split(/[\r\n,;\t]+/).map(function(s) {
-          return s.trim();
-        }).filter(function(s) {
-          return s.length > 0;
-        });
-
-        if (items.length === 0) {
+        var rawTokens = expandRawTokens(raw);
+        if (rawTokens.length === 0) {
           alert("Please paste at least one OEM part number.");
           return;
         }
 
-        var seen = {};
-        var unique = [];
-        for (var i = 0; i < items.length; i++) {
-          var key = items[i].toUpperCase();
-          if (!seen[key]) {
-            seen[key] = true;
-            unique.push(items[i]);
+        var uniqueEntries = [];
+        var seenExact = {};
+        var autoIdxByPart = {};
+        var anySeenByPart = {};
+        var removedCount = 0;
+
+        for (var i = 0; i < rawTokens.length; i++) {
+          var parsed = parseEntry(rawTokens[i]);
+          if (!parsed) {
+            removedCount++;
+            continue;
           }
+
+          var scope = parsed.brandKey || "auto";
+          var dedupKey = scope + ":" + parsed.cleanPart;
+
+          if (seenExact[dedupKey]) {
+            removedCount++;
+            continue;
+          }
+
+          if (!parsed.brandKey && anySeenByPart[parsed.cleanPart]) {
+            removedCount++;
+            continue;
+          }
+
+          if (parsed.brandKey && parsed.brandKey !== "url" && Object.prototype.hasOwnProperty.call(autoIdxByPart, parsed.cleanPart)) {
+            var prevIdx = autoIdxByPart[parsed.cleanPart];
+            delete autoIdxByPart[parsed.cleanPart];
+            delete seenExact["auto:" + parsed.cleanPart];
+            uniqueEntries[prevIdx] = parsed.formatted;
+            seenExact[dedupKey] = true;
+            anySeenByPart[parsed.cleanPart] = true;
+            removedCount++;
+            continue;
+          }
+
+          if (!parsed.brandKey) {
+            autoIdxByPart[parsed.cleanPart] = uniqueEntries.length;
+          }
+          seenExact[dedupKey] = true;
+          anySeenByPart[parsed.cleanPart] = true;
+          uniqueEntries.push(parsed.formatted);
         }
 
-        var dupes = items.length - unique.length;
-        var cost = (unique.length * 0.015).toFixed(2);
+        if (uniqueEntries.length === 0) {
+          alert("No valid OEM part numbers found. Make sure part numbers include digits (e.g., 04465-33471).");
+          return;
+        }
 
-        uniqueCount.textContent = String(unique.length);
-        dupCount.textContent = String(dupes);
-        estCost.textContent = "$" + cost + " (Free w/ $5 credit)";
+        var truncated = 0;
+        if (uniqueEntries.length > MAX_QUERIES) {
+          truncated = uniqueEntries.length - MAX_QUERIES;
+          uniqueEntries = uniqueEntries.slice(0, MAX_QUERIES);
+        }
+
+        var numericCost = uniqueEntries.length * 0.015;
+        var costStr = numericCost.toFixed(2);
+
+        uniqueCount.textContent = String(uniqueEntries.length);
+        dupCount.textContent = String(removedCount + truncated);
+        if (numericCost <= 5.0) {
+          estCost.textContent = "$" + costStr + " (Free w/ $5 credit)";
+        } else {
+          estCost.textContent = "$" + costStr + " ($5 credit applies)";
+        }
 
         var payload = {
-          partNumbers: unique,
+          partNumbers: uniqueEntries,
+          defaultBrand: "",
           followSupersessions: true,
           includeOutOfStock: false,
-          maxItems: unique.length
+          multiBrandMode: "best_offer",
+          maxItems: 0
         };
 
         jsonOutput.value = JSON.stringify(payload, null, 2);
         resultSection.classList.remove('hidden');
         copyJsonMsg.textContent = "";
-        cleanMsg.textContent = "✓ Cleaned (" + unique.length + " unique)";
-        setTimeout(function() { cleanMsg.textContent = ""; }, 2000);
+        cleanMsg.textContent = truncated > 0
+          ? "\u2713 Cleaned (" + uniqueEntries.length + " unique, capped at 5,000)"
+          : "\u2713 Cleaned (" + uniqueEntries.length + " unique)";
+        setTimeout(function() { cleanMsg.textContent = ""; }, 2500);
         resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
 
       document.getElementById('btnClean').addEventListener('click', processList);
 
       document.getElementById('btnSample').addEventListener('click', function() {
-        rawInput.value = ["04465-33471", "15400-PLM-A02", "04465-33471", "Yamaha 5GH-13440-71-00"].join("\n");
+        rawInput.value = [
+          "Part Number",
+          "04465-33471 (Front, Left) QTY: 2",
+          "15400-PLM-A02 x4 pcs",
+          "0446533471",
+          "Yamaha 5GH-13440-71-00",
+          "16510-07J00"
+        ].join("\n");
         processList();
       });
 
@@ -483,7 +703,7 @@
 
       document.getElementById('btnCopy').addEventListener('click', function() {
         jsonOutput.select();
-        jsonOutput.setSelectionRange(0, 99999);
+        jsonOutput.setSelectionRange(0, 999999);
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(jsonOutput.value).then(function() {
             copyJsonMsg.textContent = "Copied!";
