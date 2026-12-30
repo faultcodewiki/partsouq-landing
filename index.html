@@ -290,6 +290,27 @@
     .free-sample-btn:hover {
       background: #1d4ed8;
     }
+    @media (max-width: 480px) {
+      .cta-btn, .cross-compare-link { white-space: normal; text-align: center; }
+    }
+    .guide {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .guide h2 { font-size: 20px; color: #0f172a; line-height: 1.35; margin: 32px 0 10px; }
+    .guide h2:first-child { margin-top: 0; }
+    .guide h3 { font-size: 16px; color: #0f172a; margin: 18px 0 4px; }
+    .guide p, .guide li { font-size: 15px; color: #334155; margin-bottom: 12px; }
+    .guide ul { padding-left: 20px; }
+    .guide code { font-size: 13px; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+    .table-scroll { overflow-x: auto; margin-bottom: 14px; border: 1px solid #e2e8f0; border-radius: 8px; }
+    .table-scroll table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; }
+    .table-scroll th, .table-scroll td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid #e2e8f0; }
+    .table-scroll thead th { background: #f8fafc; color: #0f172a; }
+    .table-scroll tbody tr:last-child > * { border-bottom: none; }
     .hidden { display: none; }
     .copy-msg {
       font-size: 13px;
@@ -320,7 +341,7 @@
   <div class="container">
     <nav class="catalog-tabs" aria-label="OEM Catalog Switcher">
       <a class="catalog-tab active" href="https://parts.faultcodewiki.com/">PartSouq OEM Tool</a>
-      <a class="catalog-tab" href="https://parts.faultcodewiki.com/megazip.html">MegaZip Japan/UAE Tool</a>
+      <a class="catalog-tab" href="https://parts.faultcodewiki.com/megazip">MegaZip Japan/UAE Tool</a>
     </nav>
 
     <header>
@@ -365,7 +386,7 @@
           <div class="stat-val" id="invalidCount">0</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Est. Exact-Match Cost</div>
+          <div class="stat-label">Est. Cost (1 row per part + $0.02 start)</div>
           <div class="stat-val" id="estCost">$0.00</div>
         </div>
       </div>
@@ -392,12 +413,83 @@
     <div class="cross-compare-box">
       <div class="cross-compare-text">
         <strong>Out of Stock on PartSouq? Check MegaZip Japan &amp; UAE Warehouses.</strong>
-        Extract live Japan vs. UAE fulfillment pricing, dispatch windows, and Yamaha/Suzuki motorcycle &amp; marine parts with matching schemas.
+        Extract live Japan vs. UAE fulfillment pricing, dispatch windows, and Yamaha/Suzuki motorcycle &amp; marine parts. The core columns (part number, price, stock status) share the same names.
       </div>
-      <a class="cross-compare-link" href="https://parts.faultcodewiki.com/megazip.html">
+      <a class="cross-compare-link" href="https://parts.faultcodewiki.com/megazip">
         Open MegaZip OEM Tool &rarr;
       </a>
     </div>
+
+    <article class="guide">
+      <h2>What the cleaner changes in a pasted list</h2>
+      <p>Part lists reach a buyer from everywhere: a workshop's spreadsheet, a forwarded quote, a PDF somebody copied by hand. The table shows typical cells and what this page turns them into. Each line was run through the tool above.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Cleaning examples">
+        <table>
+          <thead><tr><th>Pasted cell</th><th>Cleaned result</th><th>What happened</th></tr></thead>
+          <tbody>
+            <tr><td><code>04152&ndash;YZZD1 (QTY 4)</code></td><td><code>04152-YZZD1</code></td><td>Long dash replaced, quantity note removed</td></tr>
+            <tr><td><code>Toyota 90919-01253 x2</code></td><td><code>90919-01253</code></td><td>Brand and quantity removed</td></tr>
+            <tr><td><code>OEM: 15400-PLM-A02, 04152YZZD1</code></td><td><code>15400-PLM-A02</code></td><td>Label removed, two numbers split, the second merged with row one</td></tr>
+            <tr><td><code>HYUNDAI 26300-35505 * 3</code></td><td><code>26300-35505</code></td><td>Brand and multiplier removed</td></tr>
+            <tr><td><code>CUK 2939</code></td><td><code>CUK 2939</code></td><td>Kept, because the letters belong to the MANN number</td></tr>
+            <tr><td><code>19.85</code></td><td>Skipped</td><td>A price, not a part number</td></tr>
+            <tr><td><code>4.15E+09</code></td><td>Skipped</td><td>Digits already lost in the spreadsheet</td></tr>
+            <tr><td><code>446533471</code></td><td><code>446533471</code></td><td>Kept as typed, although a leading zero is missing</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The last row deserves attention. A script can remove clutter, but it cannot know that a zero used to be there. That repair has to happen in the spreadsheet.</p>
+
+      <h2>How a spreadsheet damages part numbers</h2>
+      <p><strong>Missing zeros.</strong> Excel treats <code>0446533471</code> as a number and stores 446533471. Numbers that contain a letter or a dash survive, which is why only part of a list is usually affected. A standard Toyota number has ten digits when written without dashes, so a nine-digit entry in a Toyota column is a good suspect. If the column holds only ten-digit numbers, <code>=TEXT(A2,"0000000000")</code> puts the zeros back.</p>
+      <p><strong>Scientific notation.</strong> A cell that shows <code>4.15E+09</code> may still hold the full number, so widen the column or change its format before copying. Once the short form has been pasted elsewhere as text, the remaining digits are gone and you need the original file. Codes such as <code>1234E5</code> are at risk too, since Excel can read the E as an exponent.</p>
+      <p><strong>Dashes that only look right.</strong> Word processors and PDF files often swap the plain hyphen for a longer dash. Both look the same on screen, yet a lookup formula treats them as different characters. The cleaner converts the common variants to a plain hyphen.</p>
+      <p>To avoid the first two problems, format the empty column as Text first and paste the numbers afterwards. Changing the format later does not bring lost digits back.</p>
+
+      <h2>PartSouq and MegaZip side by side</h2>
+      <p>The two exports share their main column names, but they are built differently: 14 columns for PartSouq, 28 for MegaZip.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="PartSouq and MegaZip comparison">
+        <table>
+          <thead><tr><th></th><th>PartSouq export</th><th>MegaZip export</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Brands</th><td>Japanese, Korean, European and US car makers, plus aftermarket names such as Denso, Bosch and MANN</td><td>13 Japanese and Korean catalogs, including motorcycle and outboard makers</td></tr>
+            <tr><th scope="row">Stock</th><td>Quantity in <code>in_stock_qty</code></td><td>Status only, no quantity</td></tr>
+            <tr><th scope="row">Warehouse</th><td>One lead time per row, no warehouse column</td><td>Japan and UAE listed separately, each with price and dispatch dates</td></tr>
+            <tr><th scope="row">Alternatives</th><td>Replacement and aftermarket numbers as extra rows</td><td>The factory number that supersedes a discontinued one</td></tr>
+            <tr><th scope="row">Price columns</th><td><code>price_usd</code></td><td><code>price_usd</code>, plus list price, coupon code and coupon price</td></tr>
+            <tr><th scope="row">Number format</th><td>No dashes: <code>9091901253</code></td><td>With dashes, and a second column without them</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>To combine both files, match PartSouq's <code>part_number</code> with MegaZip's <code>part_number_clean</code>, and compare the brand as well. The dashed MegaZip column will not match.</p>
+
+      <h2>Reading a result: the same spark plug from two suppliers</h2>
+      <p>These rows come from our own test runs on December 28 (PartSouq) and December 30, 2026 (MegaZip). Shipping and import duty are not included, and prices will have moved since.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Example results">
+        <table>
+          <thead><tr><th>Toyota part</th><th>PartSouq price</th><th>PartSouq stock</th><th>MegaZip price</th><th>MegaZip with coupon</th></tr></thead>
+          <tbody>
+            <tr><td>90919-01253 spark plug</td><td>$19.85</td><td>7</td><td>$23.53 (Japan)</td><td>$16.47</td></tr>
+            <tr><td>04152-YZZA1 oil filter</td><td>$7.15</td><td>36,858</td><td>$11.59 (UAE)</td><td>$8.11</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>For the spark plug, PartSouq looks cheaper until the MegaZip coupon is counted. The stock figure matters just as much: seven pieces will not cover an order for forty. Both PartSouq rows showed a lead time of 2-3 days, which describes handling before dispatch and says nothing about transit. The <code>made_in</code> column was empty in both, so ask the supplier for the origin if customs needs it.</p>
+
+      <h2>Questions buyers ask before the first run</h2>
+      <h3>What does a run cost?</h3>
+      <p>$0.015 for every saved row and $0.02 for starting the run. A list that returns 200 rows comes to $3.02. Paid Apify plans get lower rates. Parts that are out of stock or not found are not charged with the default settings.</p>
+      <h3>Why did one number return several rows?</h3>
+      <p>The JSON from this page has <code>includeCrossRef</code> switched on, so replacements are saved next to the exact match, and every row counts toward the cost. Set it to <code>false</code> if you want exact matches only. The estimate above counts one row per part.</p>
+      <h3>Where are the parts that did not come back?</h3>
+      <p>Open <code>RUN_SUMMARY</code> in the run's key-value store. It separates numbers that were not found from those that were out of stock or blocked, so you know which ones to try again.</p>
+      <h3>How do I keep a long list within budget?</h3>
+      <p>Set <code>maxItems</code>, or enter a maximum cost in the run options. The start fee is taken from that maximum first.</p>
+      <h3>Will a number with spaces be split into pieces?</h3>
+      <p>No. An entry such as <code>A 000 180 26 09</code> stays together as one part. Commas, semicolons, tabs and line breaks separate one part from the next. Four-digit numbers, for example the NGK plug 4912, are best placed on a line of their own, because next to another part number they can be mistaken for a quantity.</p>
+      <h3>Is my list uploaded when I press Clean?</h3>
+      <p>No. The cleaning happens in your browser. The list leaves your computer only when you paste the JSON into Apify and start a run.</p>
+    </article>
 
     <div class="free-sample-banner">
       <span class="free-sample-badge">Free B2B Sample Service</span>
@@ -414,10 +506,7 @@
       <div style="margin-bottom: 8px;">
         <a href="https://bom.faultcodewiki.com">MISUMI BOM &amp; API</a> &bull;
         <a href="https://parts.faultcodewiki.com/">PartSouq OEM API</a> &bull;
-        <a href="https://parts.faultcodewiki.com/megazip.html">MegaZip OEM API</a> &bull;
-        <a href="https://faultcodewiki.com">FaultCodeWiki</a> &bull;
-        <a href="https://awgwirecalc.com">AWG Wire Calculator</a> &bull;
-        <a href="https://thread.faultcodewiki.com">Thread Calculator</a>
+        <a href="https://parts.faultcodewiki.com/megazip">MegaZip OEM API</a>
       </div>
       <div>Independent Automotive Sourcing Utility by Industrial Data Labs &middot; Not affiliated with PartSouq.</div>
     </footer>
@@ -542,7 +631,7 @@
           var head = splitMatch[1];
           var tail = splitMatch[2].trim();
           var headNorm = normalizeKey(head);
-          if (tail && /\d/.test(tail) && (KNOWN_BRANDS[headNorm] || (/^[A-Za-z]+$/.test(head) && head.length >= 3))) {
+          if (tail && /\d/.test(tail) && (KNOWN_BRANDS[headNorm] || (/^[A-Za-z]+$/.test(head) && head.length >= 3 && normalizeKey(tail).length >= 8))) {
             working = tail.replace(/^(?:(?:OEM|OE|GENUINE|PART\s*(?:NUMBER|NO\.?|#)|P\s*\/\s*N|PN|SKU|REF\.?|CAT\.?)\s*[:#\-]?\s*)+/i, "").trim();
           }
         }
@@ -618,7 +707,8 @@
             }
             token = token.replace(/[\u2010\u2011\u2012\u2013\u2014\u2015\u2212\uff0d]/g, "-").replace(/\s+/g, " ").trim();
 
-            if (/^[+-]?\d+(?:\.\d+)?[eE][+-]\d+$/.test(token)) {
+            // scientific notation, prices and small quantities are not part numbers
+            if (/^[+-]?\d+(?:\.\d+)?[eE][+-]\d+$/.test(token) || /^(?:\$\s*)?\d+\.\d{2}$/.test(token) || /^\d{1,3}(?:\s*(?:pcs?|ea|units?|sets?))?$/i.test(token)) {
               invalidSkipped++;
               continue;
             }
@@ -668,12 +758,14 @@
           unique = unique.slice(0, MAX_QUERIES);
         }
 
-        var cost = (unique.length * 0.015).toFixed(2);
+        // $0.015 per saved row plus the $0.02 start fee, in cents, rounded up
+        var costCents = unique.length === 0 ? 0 : Math.ceil(unique.length * 1.5 + 2);
+        var costStr = (costCents / 100).toFixed(2);
 
         uniqueCount.textContent = String(unique.length);
         dupCount.textContent = String(dupes);
         invalidCount.textContent = String(invalidSkipped);
-        estCost.textContent = "$" + cost + " (Free w/ $5 credit)";
+        estCost.textContent = "$" + costStr + (costCents <= 500 ? " (Free w/ $5 credit)" : " ($5 credit applies)");
 
         if (truncated > 0) {
           limitNotice.innerHTML = "<strong>Note:</strong> Capped at <strong>5,000</strong> unique part numbers per run (" + truncated + " extra lines trimmed). Out-of-stock &amp; unmatched items remain <strong>$0.00</strong>.";

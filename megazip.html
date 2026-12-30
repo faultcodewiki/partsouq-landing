@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, follow" />
   <title>MegaZip OEM Auto, Marine &amp; Powersports Parts List Cleaner &amp; Bulk Price Tool</title>
   <meta name="description" content="Free utility for OEM auto, motorcycle, and marine parts buyers. Clean, deduplicate, and format up to 5,000 part numbers (Toyota, Yamaha, Honda, Suzuki, Nissan) for live MegaZip Japan &amp; UAE warehouse USD pricing and lead-time extraction." />
-  <link rel="canonical" href="https://parts.faultcodewiki.com/megazip.html" />
+  <link rel="canonical" href="https://parts.faultcodewiki.com/megazip" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -285,6 +285,27 @@
     .free-sample-btn:hover {
       background: #1d4ed8;
     }
+    @media (max-width: 480px) {
+      .cta-btn, .cross-compare-link { white-space: normal; text-align: center; }
+    }
+    .guide {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .guide h2 { font-size: 20px; color: #0f172a; line-height: 1.35; margin: 32px 0 10px; }
+    .guide h2:first-child { margin-top: 0; }
+    .guide h3 { font-size: 16px; color: #0f172a; margin: 18px 0 4px; }
+    .guide p, .guide li { font-size: 15px; color: #334155; margin-bottom: 12px; }
+    .guide ul { padding-left: 20px; }
+    .guide code { font-size: 13px; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+    .table-scroll { overflow-x: auto; margin-bottom: 14px; border: 1px solid #e2e8f0; border-radius: 8px; }
+    .table-scroll table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; }
+    .table-scroll th, .table-scroll td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid #e2e8f0; }
+    .table-scroll thead th { background: #f8fafc; color: #0f172a; }
+    .table-scroll tbody tr:last-child > * { border-bottom: none; }
     .hidden { display: none; }
     .copy-msg {
       font-size: 13px;
@@ -315,19 +336,19 @@
   <div class="container">
     <nav class="catalog-tabs" aria-label="OEM Catalog Switcher">
       <a class="catalog-tab" href="https://parts.faultcodewiki.com/">PartSouq OEM Tool</a>
-      <a class="catalog-tab active" href="https://parts.faultcodewiki.com/megazip.html">MegaZip Japan/UAE Tool</a>
+      <a class="catalog-tab active" href="https://parts.faultcodewiki.com/megazip">MegaZip Japan/UAE Tool</a>
     </nav>
 
     <header>
       <div class="badge">Auto &bull; Motorcycle &bull; Marine OEM Sourcing</div>
       <h1>MegaZip OEM Parts List Cleaner &amp; Price Formatter</h1>
-      <p>Clean messy spreadsheet part numbers (up to 5,000 SKUs per batch) across 13 OEM catalogs (Toyota, Lexus, Honda, Nissan, Yamaha, Suzuki, Kawasaki, Subaru, Hyundai, Kia, Tohatsu) for live Japan vs. UAE warehouse USD price &amp; lead-time extraction.</p>
+      <p>Clean messy spreadsheet part numbers (up to 5,000 SKUs per batch) across 13 OEM catalogs (Toyota, Lexus, Honda, Nissan, Mitsubishi, Mazda, Subaru, Suzuki, Yamaha, Kawasaki, Tohatsu, Hyundai, Kia) for live Japan vs. UAE warehouse USD price &amp; lead-time extraction.</p>
     </header>
 
     <div class="top-cta-banner">
       <div class="top-cta-text">
         <strong>Ready to compare Japan &amp; UAE OEM warehouse prices?</strong>
-        Batch-extract up to 5,000 live MegaZip USD prices, MSRP discounts, supersessions &amp; dispatch windows to Excel/CSV ($5/mo free credits).
+        Batch-extract up to 5,000 live MegaZip USD prices, coupon prices, list prices, supersessions &amp; dispatch windows to Excel/CSV ($5/mo free credits).
       </div>
       <a class="cta-btn" href="https://apify.com/faultcodewiki/megazip-scraper" target="_blank" rel="noopener noreferrer">
         Open Live MegaZip Price Scraper &rarr;
@@ -356,7 +377,7 @@
           <div class="stat-val" id="dupCount">0</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Est. Max In-Stock Cost</div>
+          <div class="stat-label">Est. Max Cost (incl. $0.02 start)</div>
           <div class="stat-val" id="estCost">$0.00</div>
         </div>
       </div>
@@ -380,12 +401,51 @@
     <div class="cross-compare-box">
       <div class="cross-compare-text">
         <strong>Sourcing Automotive OEM Containers? Cross-Check PartSouq Stock Too.</strong>
-        MegaZip outputs align with PartSouq column schemas so you can compare Dubai vs. Japan wholesale landed costs side by side.
+        The core columns (part number, price, stock status) share the same names, so both exports can be compared side by side. Shipping is not included in either.
       </div>
       <a class="cross-compare-link" href="https://parts.faultcodewiki.com/">
         Switch to PartSouq OEM Tool &rarr;
       </a>
     </div>
+
+    <article class="guide">
+      <h2>Japan or UAE: neither warehouse is always cheaper</h2>
+      <p>We ran 18 numbers through the scraper on December 30, 2026. Thirteen rows were saved. Japan had the lowest price for eight of them and the UAE for five. Seven parts were in stock at both warehouses, and five of those show how far the prices can drift apart:</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Japan and UAE prices">
+        <table>
+          <thead><tr><th>Part</th><th>Japan</th><th>UAE</th><th>Cheaper</th></tr></thead>
+          <tbody>
+            <tr><td>Toyota 04465-33471 front brake pads</td><td>$128.83</td><td>$188.74</td><td>Japan</td></tr>
+            <tr><td>Toyota 90919-01253 spark plug</td><td>$23.53</td><td>$33.32</td><td>Japan</td></tr>
+            <tr><td>Toyota 90919-01164 spark plug</td><td>$7.30</td><td>$5.96</td><td>UAE</td></tr>
+            <tr><td>Toyota 17801-21050 air filter</td><td>$40.23</td><td>$36.93</td><td>UAE</td></tr>
+            <tr><td>Nissan 15208-65F0E oil filter</td><td>$20.29</td><td>$10.87</td><td>UAE</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>On that day Japan quoted dispatch between January 3 and 7, the UAE between January 4 and 9. Those dates tell you when a parcel leaves the warehouse. Transit, freight and duty come on top, so splitting an order across both hubs to save a few dollars per item can cost more than it saves. The <code>warehouse_summary</code> column puts both offers in one cell. If you need to filter by hub, use the structured <code>warehouses</code> field.</p>
+
+      <h2>Coupon prices sit in their own columns</h2>
+      <p>During a promotion MegaZip shows the discounted figure on the page. The export keeps the two apart. For the brake pads above, <code>price_usd</code> was $128.83, <code>coupon_code</code> was HNY30 and <code>price_with_coupon_usd</code> was $90.18. Without a promotion, both coupon columns stay empty.</p>
+      <p>Which one belongs in a quote depends on timing. If the customer will confirm next week, calculate with <code>price_usd</code>, because the code may have expired by then. If you are ordering today, use the coupon price and enter the code at checkout. A third figure, <code>list_price_usd</code>, is the crossed-out list price ($174.10 for the same pads) and is only useful as a reference.</p>
+      <p>When the price on the page cannot be matched with the price MegaZip publishes for the part, the row is neither saved nor billed. The number then appears under <code>price_unverified_queries</code> in <code>RUN_SUMMARY</code>, and it is worth opening that page yourself.</p>
+
+      <h2>When the number on your list has been replaced</h2>
+      <p>Old parts lists are full of numbers the factory has since retired. In the same run we asked for the Toyota air filter 17801-0H050 and received 17801-28030 at $43.56. Two columns make the swap visible: <code>match_type</code> reads "Superseded Replacement", and <code>requested_part_number</code> holds the number you started with. Filter on the first one before ordering, check the fit for the vehicle, then update the number in your own system so the next buyer does not repeat the search.</p>
+      <p>A second case was the pad kit 04465-33470. It leads to 04465-33471, which was already on the list, so the part was saved and billed only once.</p>
+      <p>The <code>superseded_by</code> column has a different job. It names the successor on the row of the old part itself, so you will see it filled when you switch off <code>followSupersessions</code> and include out-of-stock rows.</p>
+
+      <h2>Motorcycle and outboard numbers</h2>
+      <p>Put the brand in front of the number for these, for example <code>Yamaha 5GH-13440-71-00</code>. Without a brand the scraper may have to try up to 13 catalogs before it finds the right one. If the whole list belongs to one maker, set <code>defaultBrand</code> in the JSON instead of editing every line.</p>
+      <ul>
+        <li><strong>Suzuki:</strong> the same part can be listed with or without three extra zeros at the end. For a ten-character number such as <code>16510-07J00</code>, the longer form is tried automatically when the short one is not found.</li>
+        <li><strong>Tohatsu:</strong> a number ending in M that is not found is tried once more without the M.</li>
+        <li><strong>Mercury and other makes outside the 13 catalogs:</strong> these are reported in <code>RUN_SUMMARY</code> and not charged.</li>
+      </ul>
+
+      <h2>Cost, and combining the file with PartSouq</h2>
+      <p>Each saved row costs $0.015, and every run adds a $0.02 start fee. A list that returns 100 parts comes to $1.52. The export has 28 columns against 14 for PartSouq. The core fields share their names, but the two files are not identical. Join them on <code>part_number_clean</code> here and <code>part_number</code> there, because PartSouq writes its numbers without dashes.</p>
+    </article>
 
     <div class="free-sample-banner">
       <span class="free-sample-badge">Free B2B Sample Service</span>
@@ -402,10 +462,7 @@
       <div style="margin-bottom: 8px;">
         <a href="https://bom.faultcodewiki.com">MISUMI BOM &amp; API</a> &bull;
         <a href="https://parts.faultcodewiki.com/">PartSouq OEM API</a> &bull;
-        <a href="https://parts.faultcodewiki.com/megazip.html">MegaZip OEM API</a> &bull;
-        <a href="https://faultcodewiki.com">FaultCodeWiki</a> &bull;
-        <a href="https://awgwirecalc.com">AWG Wire Calculator</a> &bull;
-        <a href="https://thread.faultcodewiki.com">Thread Calculator</a>
+        <a href="https://parts.faultcodewiki.com/megazip">MegaZip OEM API</a>
       </div>
       <div>Independent OEM Sourcing Utility by Industrial Data Labs &middot; Not affiliated with MegaZip or any vehicle manufacturer.</div>
     </footer>
@@ -519,6 +576,8 @@
       function parseEntry(token) {
         var t = normalizeText(token).replace(/^["'`]+|["'`]+$/g, "").trim();
         if (!t || isHeaderOrNoise(t)) return null;
+        // scientific notation, prices and small quantities are not part numbers
+        if (/^[+-]?\d+(?:\.\d+)?e[+-]\d+$/i.test(t) || /^(?:\$\s*)?\d+\.\d{2}$/.test(t) || /^\d{1,3}(?:\s*(?:pcs?|ea|units?|sets?))?$/i.test(t)) return null;
 
         if (/^(?:https?:\/\/|(?:www\.)?megazip\.net\/|\/(?:[a-z]{2}\/)?(?:iparts\/)?(?:parts|search)\b)/i.test(t)) {
           var fullUrl = /^www\.megazip\.net\//i.test(t) || /^megazip\.net\//i.test(t) ? "https://" + t : t;
@@ -563,7 +622,8 @@
         var lines = (raw || "").split(/[\r\n]+/);
         var tokens = [];
         for (var i = 0; i < lines.length; i++) {
-          var line = normalizeText(lines[i]);
+          // cells copied from a spreadsheet are separated by tabs
+          var line = normalizeText(lines[i].replace(/\t/g, " ; "));
           if (!line) continue;
           if (/^(?:https?:\/\/|(?:www\.)?megazip\.net\/)/i.test(line) && !/[,;\t]/.test(line)) {
             tokens.push(line);
@@ -650,12 +710,13 @@
           uniqueEntries = uniqueEntries.slice(0, MAX_QUERIES);
         }
 
-        var numericCost = uniqueEntries.length * 0.015;
-        var costStr = numericCost.toFixed(2);
+        // $0.015 per saved row plus the $0.02 start fee, in cents, rounded up
+        var costCents = uniqueEntries.length === 0 ? 0 : Math.ceil(uniqueEntries.length * 1.5 + 2);
+        var costStr = (costCents / 100).toFixed(2);
 
         uniqueCount.textContent = String(uniqueEntries.length);
         dupCount.textContent = String(removedCount + truncated);
-        if (numericCost <= 5.0) {
+        if (costCents <= 500) {
           estCost.textContent = "$" + costStr + " (Free w/ $5 credit)";
         } else {
           estCost.textContent = "$" + costStr + " ($5 credit applies)";

@@ -13,7 +13,7 @@ Clean messy Excel/CSV pastes—automatically stripping spreadsheet header rows, 
 | Tool | Target Catalog | Live Web Cleaner | Apify Cloud Scraper / API |
 | :--- | :--- | :--- | :--- |
 | **PartSouq OEM Tool** | Global Automotive OEM Parts (Toyota, Nissan, Hyundai, Kia, BMW, Mercedes, Ford, etc.) | [parts.faultcodewiki.com](https://parts.faultcodewiki.com/) | [faultcodewiki/partsouq-scraper](https://apify.com/faultcodewiki/partsouq-scraper) |
-| **MegaZip OEM Tool** | 13 Japanese & Korean Auto, Motorcycle & Marine Catalogs (Toyota, Lexus, Honda, Yamaha, Suzuki, Kawasaki, Subaru, Tohatsu, etc.) | [parts.faultcodewiki.com/megazip.html](https://parts.faultcodewiki.com/megazip.html) | [faultcodewiki/megazip-scraper](https://apify.com/faultcodewiki/megazip-scraper) |
+| **MegaZip OEM Tool** | 13 Japanese & Korean Auto, Motorcycle & Marine Catalogs (Toyota, Lexus, Honda, Yamaha, Suzuki, Kawasaki, Subaru, Tohatsu, etc.) | [parts.faultcodewiki.com/megazip](https://parts.faultcodewiki.com/megazip) | [faultcodewiki/megazip-scraper](https://apify.com/faultcodewiki/megazip-scraper) |
 
 *(Looking for factory automation / MRO components? See our companion **[MISUMI USA BOM Cleaner & Volume Tier Price Tool](https://bom.faultcodewiki.com/)**.)*
 
@@ -24,6 +24,7 @@ Clean messy Excel/CSV pastes—automatically stripping spreadsheet header rows, 
 Wholesale OEM buyers frequently cross-shop **Dubai (UAE)** and **Japan** fulfillment hubs on the same Bill of Materials (BOM) to minimize landed container or air-freight costs:
 
 - **Shared `snake_case` Output Columns:** Both scrapers align core fields (`search_query`, `match_type`, `brand`, `part_number`, `title`, `price_usd`, `stock_status`, `lead_time`, `scraped_at`) so you can join PartSouq and MegaZip exports directly in Excel, Google Sheets, or Python/Pandas.
+- **Different Sizes:** PartSouq exports have 14 columns, MegaZip exports 28. MegaZip keeps the price without a coupon in `price_usd` and the promotion in `coupon_code` and `price_with_coupon_usd`.
 - **Multi-Warehouse & Supersession Support:** Automatically tracks discontinued OEM part numbers forward to active factory replacements (`Superseded Replacement`) and compares Japan vs. UAE warehouse dispatch windows on MegaZip.
 - **Zero Dataset Billing on Missing / Sold-Out SKUs:** By default (`includeOutOfStock: false`), only purchasable in-stock parts (`price_usd > 0`) are billed to your output Dataset. Missing 404s, sold-out items, spreadsheet headers, and unsupported brands are logged free of charge in `RUN_SUMMARY`.
 
@@ -83,7 +84,7 @@ for item in client.dataset(run["defaultDatasetId"]).iterate_items():
 Schedule either Actor in Apify Console and pull live CSV output straight into Google Sheets cell `A1`:
 
 ```excel
-=IMPORTDATA("[https://api.apify.com/v2/acts/faultcodewiki~megazip-scraper/runs/last/dataset/items?token=YOUR_API_TOKEN&format=csv](https://api.apify.com/v2/acts/faultcodewiki~megazip-scraper/runs/last/dataset/items?token=YOUR_API_TOKEN&format=csv)")
+=IMPORTDATA("https://api.apify.com/v2/acts/faultcodewiki~megazip-scraper/runs/last/dataset/items?token=YOUR_API_TOKEN&format=csv")
 ```
 
 ---
