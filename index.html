@@ -602,7 +602,7 @@
         var working = str.trim();
         for (var i = 0; i < 3; i++) {
           var next = working.replace(/\s*[\(\[][^\)\]]*[\)\]]\s*$/, "").trim();
-          next = next.replace(/\s+(?:(?:qty|q'ty|pcs|ea|units?)\s*[:=#x×*]?\s*\d+|\d+\s*(?:pcs|ea|units?)|[x×*]\s*\d+)\s*$/i, "").trim();
+          next = next.replace(/\s+(?:(?:(?:qty|quantity|q'ty|pcs|ea|units?)\.?\s*[:=#x×*]?|[x×*])\s*\d+\s*(?:pcs?|ea|units?|sets?)?|\d+\s*(?:pcs?|ea|units?|sets?))\s*$/i, "").trim();
           if (next === working) break;
           working = next;
         }
